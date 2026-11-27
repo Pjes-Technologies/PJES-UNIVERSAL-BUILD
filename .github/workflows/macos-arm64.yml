@@ -1,0 +1,43 @@
+name: PJES Apple Silicon Plugin Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'templates/**'
+      - 'shared/**'
+      - '.github/workflows/macos-arm64.yml'
+
+jobs:
+  build-macos-arm64:
+    name: macOS Big Sur and Newer (Apple Silicon)
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout PJES repository
+        uses: actions/checkout@v4
+
+      - name: Download JUCE
+        run: git clone --depth 1 https://github.com/juce-framework/JUCE.git JUCE
+
+      - name: Configure Apple Silicon plugin
+        run: |
+          cmake -S templates/PJES-Plugin-Template \
+            -B build-macos-arm64 \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+
+      - name: Build VST3, AU and Standalone
+        run: cmake --build build-macos-arm64 --config Release --parallel 3
+
+      - name: Upload Apple Silicon plugin builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: PJES-macOS-Big-Sur-Apple-Silicon
+          path: build-macos-arm64/PJESUniversalPlugin_artefacts/Release/
+          if-no-files-found: error
+          retention-days: 30
