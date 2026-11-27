@@ -1,0 +1,37 @@
+name: PJES Windows Plugin Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'templates/**'
+      - 'shared/**'
+      - '.github/workflows/windows.yml'
+
+jobs:
+  build-windows-x64:
+    name: Windows 10 and Newer (x64)
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout PJES repository
+        uses: actions/checkout@v4
+
+      - name: Download JUCE
+        run: git clone --depth 1 https://github.com/juce-framework/JUCE.git JUCE
+
+      - name: Configure Windows plugin
+        run: cmake -S templates/PJES-Plugin-Template -B build-windows -G "Visual Studio 17 2022" -A x64
+
+      - name: Build VST3 and Standalone
+        run: cmake --build build-windows --config Release --parallel 3
+
+      - name: Upload Windows plugin builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: PJES-Windows-10-and-Newer-x64
+          path: build-windows/PJESUniversalPlugin_artefacts/Release/
+          if-no-files-found: error
+          retention-days: 30
