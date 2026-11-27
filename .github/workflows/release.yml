@@ -1,0 +1,71 @@
+name: PJES Central Release System
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release version tag
+        required: true
+        default: v1.0.0
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  create-release:
+    name: Package All PJES Plugin Builds
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout PJES repository
+        uses: actions/checkout@v4
+
+      - name: Install ZIP utility
+        run: sudo apt-get update && sudo apt-get install -y zip
+
+      - name: Download latest successful platform builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release-assets
+
+          download_build() {
+            WORKFLOW="$1"
+            ARTIFACT="$2"
+
+            RUN_ID=$(gh run list \
+              --workflow "$WORKFLOW" \
+              --status success \
+              --limit 1 \
+              --json databaseId \
+              --jq '.[0].databaseId')
+
+            if [ -z "$RUN_ID" ] || [ "$RUN_ID" = "null" ]; then
+              echo "No successful build found for $WORKFLOW"
+              exit 1
+            fi
+
+            mkdir -p "release-assets/$ARTIFACT"
+
+            gh run download "$RUN_ID" \
+              --name "$ARTIFACT" \
+              --dir "release-assets/$ARTIFACT"
+
+            zip -qr "release-assets/$ARTIFACT.zip" "release-assets/$ARTIFACT"
+          }
+
+          download_build macos.yml PJES-macOS-High-Sierra-Intel
+          download_build macos-arm64.yml PJES-macOS-Big-Sur-Apple-Silicon
+          download_build windows.yml PJES-Windows-10-and-Newer-x64
+          download_build linux.yml PJES-Linux-Ubuntu-24.04-x64
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release create "$RELEASE_TAG" \
+            release-assets/*.zip \
+            --title "PJES Universal Plugin $RELEASE_TAG" \
+            --notes "Official PJES Technologies plugin builds for Windows, macOS Intel, macOS Apple Silicon and Linux."
