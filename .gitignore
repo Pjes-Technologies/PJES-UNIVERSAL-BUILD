@@ -1,0 +1,10 @@
+JUCE/
+build-juce/
+build-pjes-plugin/
+build-macos/
+build/
+*.vst3
+*.component
+*.lv2
+*.app
+.DS_Store

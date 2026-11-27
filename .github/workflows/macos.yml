@@ -1,0 +1,43 @@
+name: PJES macOS Plugin Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'templates/**'
+      - 'shared/**'
+      - '.github/workflows/macos.yml'
+
+jobs:
+  build-macos-intel:
+    name: macOS High Sierra and Newer (Intel)
+    runs-on: macos-15-intel
+
+    steps:
+      - name: Checkout PJES repository
+        uses: actions/checkout@v4
+
+      - name: Download JUCE
+        run: git clone --depth 1 https://github.com/juce-framework/JUCE.git JUCE
+
+      - name: Configure macOS plugin
+        run: |
+          cmake -S templates/PJES-Plugin-Template \
+            -B build-macos \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES=x86_64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
+
+      - name: Build VST3, AU and Standalone
+        run: cmake --build build-macos --config Release --parallel 3
+
+      - name: Upload macOS plugin builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: PJES-macOS-High-Sierra-Intel
+          path: build-macos/PJESUniversalPlugin_artefacts/Release/
+          if-no-files-found: error
+          retention-days: 30
