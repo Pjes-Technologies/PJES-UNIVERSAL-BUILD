@@ -1,7 +1,6 @@
 
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
-
 PJESUniversalPluginAudioProcessor::
 PJESUniversalPluginAudioProcessor()
     : AudioProcessor(

@@ -42,7 +42,10 @@ juce_add_plugin(PJESUniversalPlugin
 )
 
 juce_generate_juce_header(PJESUniversalPlugin)
-
+juce_add_binary_data(PJESBrandingData
+    SOURCES
+        ${CMAKE_CURRENT_LIST_DIR}/../../assets/branding/pjes-technologies-logo.png
+)
 target_sources(PJESUniversalPlugin
     PRIVATE
         Source/PluginProcessor.cpp
@@ -58,8 +61,10 @@ target_compile_definitions(PJESUniversalPlugin
 
 target_link_libraries(PJESUniversalPlugin
     PRIVATE
+        PJESBrandingData
         juce::juce_audio_utils
         juce::juce_dsp
+
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags

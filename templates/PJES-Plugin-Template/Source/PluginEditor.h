@@ -17,7 +17,7 @@ public:
 
     void resized() override;
 
-private:
+private:juce::Image brandLogo;
     PJESUniversalPluginAudioProcessor& audioProcessor;
 
     juce::Slider inputGainSlider;

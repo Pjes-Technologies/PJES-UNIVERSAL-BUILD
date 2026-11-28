@@ -1,4 +1,6 @@
+
 #include "PluginEditor.h"
+#include <BinaryData.h>
 
 PJESUniversalPluginAudioProcessorEditor::
 PJESUniversalPluginAudioProcessorEditor(
@@ -6,6 +8,12 @@ PJESUniversalPluginAudioProcessorEditor(
     : AudioProcessorEditor(&processor),
       audioProcessor(processor)
 {
+    // Load official PJES Technologies logo
+    brandLogo = juce::ImageFileFormat::loadFrom(
+        BinaryData::pjestechnologieslogo_png,
+        BinaryData::pjestechnologieslogo_pngSize);
+
+    // Slider styling
     auto setupSlider = [](juce::Slider& slider)
     {
         slider.setSliderStyle(
@@ -42,6 +50,7 @@ PJESUniversalPluginAudioProcessorEditor(
     setupSlider(inputGainSlider);
     setupSlider(outputGainSlider);
 
+    // Input and output labels
     inputGainLabel.setText(
         "INPUT GAIN", juce::dontSendNotification);
 
@@ -60,6 +69,7 @@ PJESUniversalPluginAudioProcessorEditor(
         addAndMakeVisible(*label);
     }
 
+    // Bypass button
     bypassButton.setButtonText("BYPASS");
 
     bypassButton.setColour(
@@ -70,6 +80,7 @@ PJESUniversalPluginAudioProcessorEditor(
     addAndMakeVisible(outputGainSlider);
     addAndMakeVisible(bypassButton);
 
+    // Parameter attachments
     inputGainAttachment =
         std::make_unique<SliderAttachment>(
             audioProcessor.getParameters(),
@@ -93,9 +104,11 @@ PJESUniversalPluginAudioProcessorEditor(
     setResizeLimits(480, 300, 1000, 700);
 }
 
+// Destructor
 PJESUniversalPluginAudioProcessorEditor::
 ~PJESUniversalPluginAudioProcessorEditor() = default;
 
+// Main interface painting
 void PJESUniversalPluginAudioProcessorEditor::paint(
     juce::Graphics& g)
 {
@@ -106,11 +119,51 @@ void PJESUniversalPluginAudioProcessorEditor::paint(
     g.fillAll(background);
 
     g.setColour(panel);
-
     g.fillRoundedRectangle(
         getLocalBounds().toFloat().reduced(12),
         14.0f);
 
+    // Official PJES company logo
+    if (brandLogo.isValid())
+    {
+        g.drawImageWithin(
+            brandLogo,
+            getWidth() / 2 - 45,
+            30,
+            90,
+            65,
+            juce::RectanglePlacement::centred |
+            juce::RectanglePlacement::onlyReduceInSize);
+    }
+
+    // Company name
+    g.setColour(juce::Colours::white);
+    g.setFont(juce::Font(22.0f, juce::Font::bold));
+
+    g.drawText(
+        "PJES TECHNOLOGIES",
+        30, 98, getWidth() - 60, 30,
+        juce::Justification::centred);
+
+    // Product title
+    g.setColour(juce::Colour(0xff81bff5));
+    g.setFont(juce::Font(11.0f));
+
+    g.drawText(
+        "UNIVERSAL AUDIO PLUGIN",
+        30, 128, getWidth() - 60, 20,
+        juce::Justification::centred);
+
+    // Country branding
+    g.setColour(juce::Colour(0xff42b5ff));
+    g.setFont(juce::Font(10.0f, juce::Font::bold));
+
+    g.drawText(
+        "DESIGNED AND DEVELOPED IN SIERRA LEONE",
+        20, 150, getWidth() - 40, 20,
+        juce::Justification::centred);
+
+    // Blue accent
     g.setColour(blue);
 
     g.fillRoundedRectangle(
@@ -119,36 +172,17 @@ void PJESUniversalPluginAudioProcessorEditor::paint(
             getWidth() - 56.0f, 4.0f),
         2.0f);
 
-    g.setColour(juce::Colours::white);
-
-    g.setFont(juce::Font(22.0f, juce::Font::bold));
-
-    g.drawText(
-        "PJES TECHNOLOGIES",
-        30, 38, getWidth() - 60, 30,
-        juce::Justification::centred);
-
-    g.setColour(juce::Colour(0xff81bff5));
-
-    g.setFont(juce::Font(11.0f));
-
-    g.drawText(
-        "UNIVERSAL AUDIO PLUGIN",
-        30, 69, getWidth() - 60, 20,
-        juce::Justification::centred);
-
-    g.setColour(blue);
-
     g.drawRoundedRectangle(
         getLocalBounds().toFloat().reduced(12),
         14.0f, 1.5f);
 }
 
+// Component positioning
 void PJESUniversalPluginAudioProcessorEditor::resized()
 {
     auto area = getLocalBounds().reduced(30);
 
-    area.removeFromTop(105);
+    area.removeFromTop(165);
 
     auto controls = area.removeFromTop(190);
 

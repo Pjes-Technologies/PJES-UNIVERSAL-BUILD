@@ -8,3 +8,5 @@ build/
 *.lv2
 *.app
 .DS_Store
+/PJES-Linux-Ubuntu-24.04-x64/
+/PJES-Windows-10-and-Newer-x64/
