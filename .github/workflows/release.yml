@@ -1,6 +1,9 @@
 name: PJES Central Release System
 
 on:
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
     inputs:
       release_tag:
