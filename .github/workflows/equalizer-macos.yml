@@ -1,0 +1,56 @@
+name: PJES Equalizer macOS Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'plugins/PJES-Equalizer/**'
+      - 'assets/branding/**'
+      - '.github/workflows/equalizer-macos.yml'
+
+jobs:
+  build-macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Intel
+            runner: macos-15-intel
+            architecture: x86_64
+            deployment: "10.13"
+          - name: Apple-Silicon
+            runner: macos-15
+            architecture: arm64
+            deployment: "11.0"
+
+    name: macOS ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+
+    steps:
+      - name: Checkout PJES repository
+        uses: actions/checkout@v4
+
+      - name: Download JUCE
+        run: git clone --depth 1 https://github.com/juce-framework/JUCE.git JUCE
+
+      - name: Configure PJES Equalizer
+        run: |
+          cmake -S plugins/PJES-Equalizer \
+            -B build-equalizer \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES=${{ matrix.architecture }} \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=${{ matrix.deployment }}
+
+      - name: Build VST3, AU and Standalone
+        run: cmake --build build-equalizer --config Release --parallel 3
+
+      - name: Upload Equalizer build
+        uses: actions/upload-artifact@v4
+        with:
+          name: PJES-Equalizer-macOS-${{ matrix.name }}
+          path: build-equalizer/PJESEqualizer_artefacts/Release/
+          if-no-files-found: error
+          retention-days: 30
