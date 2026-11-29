@@ -10,3 +10,14 @@ build/
 .DS_Store
 /PJES-Linux-Ubuntu-24.04-x64/
 /PJES-Windows-10-and-Newer-x64/
+
+# PJES EQ 4 web app generated files
+/apps/pjes-eq-4/node_modules/
+/apps/pjes-eq-4/dist/
+
+# PJES EQ 4 local development backups
+/apps/pjes-eq-4/src/*.backup
+/apps/pjes-eq-4/src/*.math-backup
+/apps/pjes-eq-4/src/*.stereo-backup
+/apps/pjes-eq-4/src/styles/*.backup
+/apps/pjes-eq-4/src/styles/*.layout-backup

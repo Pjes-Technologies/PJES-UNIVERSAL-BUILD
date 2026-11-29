@@ -1,0 +1,842 @@
+:root {
+    color-scheme: dark;
+    --bg: #141519;
+    --panel: #1b1d23;
+    --panel-glass: #22252d;
+    --border: rgba(255, 255, 255, 0.09);
+    --text: #f2f3f5;
+    --muted: #858995;
+    --lime: #c8e636;
+    --coral: #ff4e4e;
+    --cyan: #29b6f6;
+    --magenta: #d54cff;
+    --violet: #7c4dff;
+    --mint: #1de9b6;
+    --gold: #ffd54f;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    min-width: 320px;
+    min-height: 100%;
+    margin: 0;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    font-size: 13px;
+}
+
+button,
+select {
+    font: inherit;
+}
+
+button {
+    color: var(--text);
+    cursor: pointer;
+}
+
+.eq-app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 50% 40%, #20232b 0%, transparent 65%),
+        var(--bg);
+}
+
+/* TOP NAVIGATION */
+.topbar {
+    min-height: 66px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 0 24px;
+    background: rgba(20, 21, 25, 0.96);
+    border-bottom: 1px solid var(--border);
+}
+
+.brand,
+.toolbar,
+.controller-options,
+.bottom-bar > div {
+    display: flex;
+    align-items: center;
+}
+
+.brand {
+    gap: 12px;
+    white-space: nowrap;
+}
+
+.brand-mark {
+    width: 39px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--lime);
+    border-radius: 7px;
+    color: var(--lime);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.brand-name {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.brand-name strong {
+    color: var(--lime);
+}
+
+.toolbar {
+    gap: 9px;
+}
+
+.toolbar button,
+.bottom-bar button {
+    min-height: 32px;
+    padding: 0 12px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+}
+
+.toolbar button:hover,
+.bottom-bar button:hover {
+    color: var(--lime);
+    border-color: var(--lime);
+}
+
+.separator {
+    width: 1px;
+    height: 25px;
+    margin: 0 5px;
+    background: var(--border);
+}
+
+
+.ai-pill {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 15px;
+    border: 1px solid rgba(200, 230, 54, 0.3);
+    border-radius: 20px;
+    background: rgba(200, 230, 54, 0.07);
+    color: var(--lime);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ffffff, #dce2e9, #8994a2);
+    box-shadow: 0 0 10px var(--lime);
+}
+
+.top-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.top-right button {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--panel);
+    color: var(--muted);
+}
+
+.engine-status {
+    color: var(--mint);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+
+/* MAIN EQ WORKSPACE */
+.workspace {
+    flex: 1;
+    min-height: 420px;
+    display: grid;
+    grid-template-columns: 145px minmax(0, 1fr) 75px;
+    gap: 18px;
+    padding: 24px;
+}
+
+.left-tools {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 55px;
+}
+
+.resonance-toggle {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    padding: 16px 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-glass);
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.resonance-toggle:hover {
+    color: var(--lime);
+    border-color: var(--lime);
+}
+
+.graph-section {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(27, 29, 35, 0.82);
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+}
+
+.graph-heading {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+
+/* FREQUENCY GRAPH */
+.graph-layout {
+    flex: 1;
+    min-height: 300px;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) 36px;
+    gap: 8px;
+}
+
+.gain-scale,
+.spectrum-scale {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+}
+
+.gain-scale {
+    align-items: flex-end;
+}
+
+.spectrum-scale {
+    align-items: flex-start;
+}
+
+.eq-graph {
+    position: relative;
+    min-width: 0;
+    min-height: 300px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 5px;
+    background-color: #17191f;
+    background-image:
+        linear-gradient(rgba(255,255,255,0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.055) 1px, transparent 1px);
+    background-size: 100% 12.5%, 10% 100%;
+}
+
+#spectrum-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.graph-zero-line {
+    position: absolute;
+    top: 37.5%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.28);
+    pointer-events: none;
+}
+
+
+/* FREQUENCY SCALE */
+.frequency-scale {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 42px 0;
+    color: var(--muted);
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* STEREO OUTPUT METER */
+.output-meter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding-top: 18px;
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.meter-pair {
+    height: 260px;
+    display: flex;
+    gap: 5px;
+    padding: 5px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: #101115;
+}
+
+.meter-channel {
+    position: relative;
+    width: 12px;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 2px;
+    background: repeating-linear-gradient(
+        to top,
+        #292c32 0px,
+        #292c32 5px,
+        transparent 5px,
+        transparent 7px
+    );
+}
+
+.meter-channel::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 0;
+    height: var(--meter-level, 0%);
+    background: linear-gradient(
+        to top,
+        var(--mint) 0%,
+        #a8dc45 65%,
+        #ffb74d 88%,
+        var(--coral) 100%
+    );
+    opacity: 0.9;
+}
+
+.meter-channel::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    bottom: var(--peak-level, 0%);
+    height: 2px;
+    background: #ffffff;
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+}
+
+.meter-labels,
+.meter-value {
+    font-size: 9px;
+    letter-spacing: 1px;
+}
+
+.meter-value {
+    color: var(--mint);
+}
+
+
+/* BAND CONTROLLER */
+.band-controller {
+    margin: 0 24px 18px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(34, 37, 45, 0.88);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.18);
+}
+
+.controller-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.controller-heading h2 {
+    margin: 0;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+#selected-band {
+    color: var(--lime);
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.controller-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.controller-actions button {
+    min-height: 30px;
+    padding: 0 11px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #191b21;
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.controller-actions button:hover {
+    color: var(--lime);
+    border-color: var(--lime);
+}
+
+#filter-type {
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #191b21;
+    color: var(--text);
+    outline: none;
+}
+
+
+/* ROTARY CONTROL AREA */
+.controller-content {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.2fr) repeat(3, minmax(100px, 1fr));
+    align-items: center;
+    gap: 24px;
+}
+
+.filter-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.filter-settings label,
+.knob-label {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.knob-group {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+}
+
+.knob {
+    width: 68px;
+    height: 68px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    border: 1px solid #080a0e;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 35% 25%, #424852 0%, #252a32 48%, #101318 76%);
+    box-shadow:
+        inset 0 2px 3px rgba(255,255,255,0.12),
+        inset 0 -5px 9px rgba(0,0,0,0.8),
+        0 5px 12px rgba(0,0,0,0.55);
+    cursor: ns-resize;
+    touch-action: none;
+    user-select: none;
+}
+
+.knob::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    border: 1px solid #6d747e;
+    background:
+        repeating-conic-gradient(from 0deg, rgba(255,255,255,0.10) 0deg 0.7deg, transparent 0.7deg 3deg),
+        radial-gradient(circle at 32% 24%, #f7f8f8 0%, #c9cdd0 24%, #969da5 58%, #555d67 82%, #303640 100%);
+    box-shadow:
+        inset 0 2px 3px rgba(255,255,255,0.85),
+        inset 0 -4px 7px rgba(0,0,0,0.55),
+        0 1px 2px rgba(0,0,0,0.8);
+}
+
+.knob::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: 10px;
+    left: 50%;
+    width: 3px;
+    height: 12px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #fff4d4, #f0a52d 75%, #a85b13);
+    box-shadow: 0 0 7px rgba(255,166,42,0.75);
+    transform: translateX(-50%) rotate(var(--knob-angle, 0deg));
+    transform-origin: 50% 24px;
+}
+
+.knob-readout {
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.knob-unit {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 8px;
+}
+
+
+/* CONTROLLER OPTIONS */
+.controller-options {
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+}
+
+.controller-options button {
+    min-height: 30px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #191b21;
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.controller-options button:hover,
+.controller-options button.active {
+    border-color: var(--lime);
+    color: var(--lime);
+    background: rgba(200, 230, 54, 0.07);
+}
+
+/* BOTTOM STATUS BAR */
+.bottom-bar {
+    min-height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 0 24px;
+    border-top: 1px solid var(--border);
+    background: #111216;
+}
+
+.bottom-bar > div {
+    gap: 12px;
+}
+
+.bottom-bar span {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+}
+
+
+/* RESPONSIVE LAYOUT */
+@media (max-width: 1000px) {
+    .workspace {
+        grid-template-columns: 55px minmax(0, 1fr) 55px;
+        gap: 10px;
+        padding: 15px;
+    }
+
+    .band-controller {
+        margin: 0 15px 15px;
+    }
+
+    .controller-content {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .frequency-scale {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+}
+
+@media (max-width: 700px) {
+    .topbar {
+        flex-wrap: wrap;
+        padding: 12px;
+    }
+
+    .toolbar {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .engine-status {
+        display: none;
+    }
+
+    .workspace {
+        grid-template-columns: 32px minmax(0, 1fr);
+        padding: 10px;
+    }
+
+    .output-meter {
+        display: none;
+    }
+
+    .graph-section {
+        padding: 10px;
+    }
+
+    .graph-layout {
+        grid-template-columns: 25px minmax(0, 1fr);
+    }
+
+    .spectrum-scale {
+        display: none;
+    }
+
+    .controller-content {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .controller-heading,
+    .bottom-bar {
+        flex-wrap: wrap;
+    }
+
+    .band-controller {
+        margin: 0 10px 10px;
+        padding: 12px;
+    }
+}
+
+
+/* ANALOG KNOB SCALE */
+.knob {
+    outline: 1px solid rgba(255, 174, 66, 0.12);
+}
+
+.knob-group label {
+    color: #d6a65d;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-align: center;
+}
+
+/* INDIVIDUAL KNOB RING */
+.knob-ring {
+    position: absolute;
+    inset: -8px;
+    z-index: 1;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* RADIAL AMBER TICKS */
+.knob-ring::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+        from 225deg,
+        #d69a42 0deg 1deg,
+        transparent 1deg 10deg
+    );
+    mask: radial-gradient(
+        circle,
+        transparent 0 42px,
+        #000 42px 45px,
+        transparent 45px
+    );
+    opacity: 0.8;
+}
+
+/* DYNAMIC AMBER VALUE ARC */
+.knob-ring::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+        from 225deg,
+        #ffb547 0deg,
+        #ffb547 var(--arc-progress, 135deg),
+        transparent var(--arc-progress, 135deg),
+        transparent 270deg
+    );
+    mask: radial-gradient(
+        circle,
+        transparent 0 37px,
+        #000 37px 40px,
+        transparent 40px
+    );
+    filter: drop-shadow(0 0 3px rgba(255, 174, 66, 0.55));
+}
+
+/* KNOB RING LAYERING */
+.knob {
+    isolation: isolate;
+}
+
+.knob-ring {
+    z-index: -1;
+}
+
+/* PJES EQ 4 - CONTROLLED WORKSPACE LAYOUT */
+.eq-app {
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.topbar,
+.bottom-bar {
+    flex: 0 0 auto;
+}
+
+.workspace {
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+.graph-section {
+    min-height: 0;
+}
+
+.graph-layout {
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+.eq-graph {
+    min-height: 0;
+}
+
+.band-controller {
+    flex: 0 0 auto;
+}
+
+/* SMALL SCREENS: ALLOW NATURAL PAGE SCROLLING */
+@media (max-width: 700px) {
+    .eq-app {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+    }
+
+    .workspace {
+        flex: 0 0 auto;
+        min-height: 380px;
+    }
+
+    .graph-layout,
+    .eq-graph {
+        min-height: 260px;
+    }
+}
+
+
+/* PJES OLED DISPLAY MODE */
+.eq-app.oled-mode {
+    --bg: #000000;
+    --panel: #050505;
+    --panel-glass: #0b0b0b;
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #f5f5f5;
+    --muted: #929292;
+    background: radial-gradient(ellipse at 50% 40%, #080808 0%, transparent 65%), #000000;
+}
+
+.eq-app.oled-mode .topbar {
+    background: rgba(0, 0, 0, 0.98);
+}
+
+.eq-app.oled-mode #oled-mode.active {
+    border-color: var(--lime);
+    color: var(--lime);
+    background: rgba(200, 230, 54, 0.14);
+    box-shadow: 0 0 10px rgba(200, 230, 54, 0.12);
+}
+
+/* AUDIO ENGINE CONTROL */
+.audio-start {
+    min-width: 104px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--lime);
+    border-radius: 7px;
+    background: rgba(200, 230, 54, 0.10);
+    color: var(--lime);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.audio-start:hover {
+    background: rgba(200, 230, 54, 0.20);
+    box-shadow: 0 0 12px rgba(200, 230, 54, 0.15);
+}
+
+.resonance-toggle.active {
+    color: var(--lime);
+    border-color: var(--lime);
+    background: rgba(200, 230, 54, 0.12);
+    box-shadow: 0 0 12px rgba(200, 230, 54, 0.16);
+}

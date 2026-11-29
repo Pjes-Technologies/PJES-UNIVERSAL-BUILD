@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#141519">
+    <meta name="description" content="PJES EQ 4 - Professional Parametric Equalizer by PJES Technologies">
+    <title>PJES EQ 4 | PJES Technologies</title>
+    <link rel="stylesheet" href="/src/styles/main.css">
+</head>
+<body>
+    <main id="app" class="eq-app">
+
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark">PJES</div>
+                <div class="brand-name">PJES EQ <strong>4</strong></div>
+            </div>
+
+            <nav class="toolbar">
+                <button aria-label="Undo">↶</button>
+                <button aria-label="Redo">↷</button>
+                <span class="separator"></span>
+                <button>A/B</button>
+                <button>COPY</button>
+            </nav>
+
+            <button class="ai-pill">
+                <span class="status-dot"></span>
+                AI SPECTRAL BALANCING
+            </button>
+
+            <div class="top-right">
+                <span class="engine-status" id="engine-status">ENGINE READY</span>
+                <button id="audio-start" class="audio-start">START AUDIO</button>
+                <button aria-label="Settings">⚙</button>
+                <button aria-label="Fullscreen">⛶</button>
+            </div>
+        </header>
+
+        <section class="workspace">
+
+            <aside class="left-tools">
+                <button class="resonance-toggle">
+                    RESONANCE SUPPRESSION
+                </button>
+            </aside>
+
+            <section class="graph-section">
+                <div class="graph-heading">
+                    <span>FREQUENCY RESPONSE</span>
+                    <span>20 Hz — 20 kHz</span>
+                </div>
+
+                <div class="graph-layout">
+                    <div class="gain-scale">
+                        <span>+9</span>
+                        <span>+6</span>
+                        <span>+3</span>
+                        <span>0</span>
+                        <span>-3</span>
+                        <span>-6</span>
+                        <span>-9</span>
+                        <span>-12</span>
+                    </div>
+
+                    <div id="eq-graph" class="eq-graph">
+                        <canvas id="spectrum-canvas"></canvas>
+                        <div class="graph-zero-line"></div>
+                    </div>
+
+                    <div class="spectrum-scale">
+                        <span>0</span>
+                        <span>-10</span>
+                        <span>-20</span>
+                        <span>-30</span>
+                        <span>-40</span>
+                        <span>-50</span>
+                        <span>-60</span>
+                        <span>-70</span>
+                        <span>-80</span>
+                        <span>-90</span>
+                        <span>-100</span>
+                    </div>
+                </div>
+
+                <div class="frequency-scale">
+                    <span>20</span>
+                    <span>50</span>
+                    <span>100</span>
+                    <span>200</span>
+                    <span>500</span>
+                    <span>1k</span>
+                    <span>2k</span>
+                    <span>5k</span>
+                    <span>10k</span>
+                    <span>20k</span>
+                </div>
+            </section>
+
+            <aside class="output-meter">
+                <span>OUTPUT</span>
+                <div class="meter-pair">
+                    <div class="meter-channel" id="meter-left"></div>
+                    <div class="meter-channel" id="meter-right"></div>
+                </div>
+                <div class="meter-labels">L&nbsp;&nbsp; R</div>
+                <span class="meter-value">-0.4 dB</span>
+            </aside>
+
+        </section>
+
+        <section class="band-controller">
+            <div class="controller-heading">
+                <span id="selected-band">BAND 01</span>
+                <div class="controller-actions">
+                    <button id="band-solo">SOLO</button>
+                    <button id="band-bypass">BYPASS</button>
+                    <button id="band-delete" aria-label="Delete band">×</button>
+                </div>
+            </div>
+
+            <div class="controller-content">
+                <div class="filter-settings">
+                    <label for="filter-type">FILTER TYPE</label>
+                    <select id="filter-type">
+                        <option>Bell</option>
+                        <option>Low Cut</option>
+                        <option>High Cut</option>
+                        <option>Low Shelf</option>
+                        <option>High Shelf</option>
+                        <option>Notch</option>
+                        <option>Band Pass</option>
+                    </select>
+                </div>
+
+                <div class="knob-group">
+                    <div class="knob" id="frequency-knob"><span class="knob-ring"></span></div>
+                    <label>FREQ</label>
+                    <output id="frequency-value">1.00 kHz</output>
+                </div>
+
+                <div class="knob-group">
+                    <div class="knob" id="gain-knob"><span class="knob-ring"></span></div>
+                    <label>GAIN</label>
+                    <output id="gain-value">0.0 dB</output>
+                </div>
+
+                <div class="knob-group">
+                    <div class="knob" id="q-knob"><span class="knob-ring"></span></div>
+                    <label>Q</label>
+                    <output id="q-value">1.00</output>
+                </div>
+
+                <div class="controller-options">
+                    <button id="auto-gain">AUTO GAIN</button>
+                    <button id="stereo-mode">STEREO</button>
+                    <button id="oled-mode">OLED</button>
+                </div>
+            </div>
+        </section>
+
+        <footer class="bottom-bar">
+            <span>PJES TECHNOLOGIES</span>
+            <span>DESIGNED AND DEVELOPED IN SIERRA LEONE</span>
+            <div>
+                <button id="analyzer-mode">ANALYZER: PRE + POST</button>
+                <button id="view-3d">3D VIEW</button>
+            </div>
+        </footer>
+
+    </main>
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
