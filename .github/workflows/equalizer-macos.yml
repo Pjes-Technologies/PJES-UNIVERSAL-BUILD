@@ -1,4 +1,4 @@
-name: PJES Equalizer macOS Build
+name: PJES PRO EQ macOS Build
 
 on:
   workflow_dispatch:
@@ -8,6 +8,7 @@ on:
     paths:
       - 'plugins/PJES-Equalizer/**'
       - 'assets/branding/**'
+      - 'JUCE/**'
       - '.github/workflows/equalizer-macos.yml'
 
 jobs:
@@ -32,10 +33,12 @@ jobs:
       - name: Checkout PJES repository
         uses: actions/checkout@v4
 
-      - name: Download JUCE
-        run: git clone --depth 1 https://github.com/juce-framework/JUCE.git JUCE
+      - name: Download JUCE 9.0.6
+        run: |
+          git clone --depth 1 --branch 9.0.6 https://github.com/juce-framework/JUCE.git JUCE
+          test "$(git -C JUCE describe --tags --exact-match)" = "9.0.6"
 
-      - name: Configure PJES Equalizer
+      - name: Configure PJES PRO EQ
         run: |
           cmake -S plugins/PJES-Equalizer \
             -B build-equalizer \
@@ -44,13 +47,18 @@ jobs:
             -DCMAKE_OSX_ARCHITECTURES=${{ matrix.architecture }} \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=${{ matrix.deployment }}
 
-      - name: Build VST3, AU and Standalone
+      - name: Build AU and VST3
         run: cmake --build build-equalizer --config Release --parallel 3
 
-      - name: Upload Equalizer build
+      - name: Verify plugin bundles
+        run: |
+          find build-equalizer/PJESEqualizer_artefacts \
+            -type d \( -name "*.component" -o -name "*.vst3" \) -print
+
+      - name: Upload PJES PRO EQ build
         uses: actions/upload-artifact@v4
         with:
-          name: PJES-Equalizer-macOS-${{ matrix.name }}
-          path: build-equalizer/PJESEqualizer_artefacts/Release/
+          name: PJES-PRO-EQ-macOS-${{ matrix.name }}
+          path: build-equalizer/PJESEqualizer_artefacts/
           if-no-files-found: error
           retention-days: 30
