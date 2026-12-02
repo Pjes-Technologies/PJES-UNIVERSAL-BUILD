@@ -1,0 +1,71 @@
+name: PJES PRO EQ Native macOS Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'plugins/PJES-PRO-EQ/**'
+      - 'assets/branding/**'
+      - 'JUCE/**'
+      - '.github/workflows/pjes-pro-eq-macos.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos:
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Intel
+            runner: macos-15-intel
+            architecture: x86_64
+            deployment: "10.13"
+          - name: Apple-Silicon
+            runner: macos-15
+            architecture: arm64
+            deployment: "11.0"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download JUCE 9.0.6
+        run: |
+          git clone --depth 1 --branch 9.0.6 \
+            https://github.com/juce-framework/JUCE.git JUCE
+          git -C JUCE describe --tags --exact-match
+
+      - name: Configure PJES PRO EQ
+        run: |
+          cmake -S plugins/PJES-PRO-EQ -B build-pjes-pro-eq -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES=${{ matrix.architecture }} \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=${{ matrix.deployment }}
+
+      - name: Build AU first
+        run: |
+          cmake --build build-pjes-pro-eq \
+            --target PJESProEQ_AU --parallel 2
+
+      - name: Build VST3 second
+        run: |
+          cmake --build build-pjes-pro-eq \
+            --target PJESProEQ_VST3 --parallel 2
+
+      - name: Verify plugin bundles
+        run: |
+          find build-pjes-pro-eq/PJESProEQ_artefacts/Release \
+            -type d \( -name '*.component' -o -name '*.vst3' \) -print
+
+      - name: Upload native plugin builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: PJES-PRO-EQ-Native-macOS-${{ matrix.name }}
+          path: build-pjes-pro-eq/PJESProEQ_artefacts/Release/
+          if-no-files-found: error
+          retention-days: 14

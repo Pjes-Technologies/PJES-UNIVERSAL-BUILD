@@ -1,0 +1,88 @@
+name: PJES PRO EQ Native macOS DMG
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: "ID of a successful PJES PRO EQ macOS build run"
+        required: true
+        type: string
+
+  workflow_run:
+    workflows: ["PJES PRO EQ Native macOS Build"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  package-dmg:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: macos-15-intel
+
+    steps:
+      - name: Download Intel native build
+        uses: actions/download-artifact@v4
+        with:
+          name: PJES-PRO-EQ-Native-macOS-Intel
+          run-id: ${{ inputs.build_run_id || github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: downloaded
+
+      - name: Prepare AU-first installer
+        run: |
+          mkdir -p staging/AU staging/VST3
+
+          find downloaded -type d -name '*.component' -prune \
+            -exec cp -R {} staging/AU/ \;
+
+          find downloaded -type d -name '*.vst3' -prune \
+            -exec cp -R {} staging/VST3/ \;
+
+          echo "===== AU COMPONENTS ====="
+          find staging/AU -maxdepth 1 -name '*.component' -print
+
+          echo "===== VST3 PLUGINS ====="
+          find staging/VST3 -maxdepth 1 -name '*.vst3' -print
+
+          test -n "$(find staging/AU -maxdepth 1 -name '*.component' -print -quit)"
+          test -n "$(find staging/VST3 -maxdepth 1 -name '*.vst3' -print -quit)"
+
+          cat > staging/INSTALL.txt <<'INSTALL'
+          PJES PRO EQ
+          PJES Technologies
+
+          INSTALLATION
+
+          AU (Primary):
+          Copy the PJES PRO EQ.component bundle into:
+          /Library/Audio/Plug-Ins/Components/
+
+          VST3 (Secondary):
+          Copy the PJES PRO EQ.vst3 bundle into:
+          /Library/Audio/Plug-Ins/VST3/
+
+          Restart your audio host and rescan its plugins if necessary.
+
+          DESIGNED AND DEVELOPED IN SIERRA LEONE
+          INSTALL
+
+      - name: Create DMG
+        run: |
+          hdiutil create \
+            -volname "PJES PRO EQ" \
+            -srcfolder staging \
+            -ov \
+            -format UDZO \
+            PJES-PRO-EQ-macOS-Intel.dmg
+
+      - name: Upload Intel DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: PJES-PRO-EQ-Native-Intel-DMG
+          path: PJES-PRO-EQ-macOS-Intel.dmg
+          if-no-files-found: error
+          retention-days: 14
