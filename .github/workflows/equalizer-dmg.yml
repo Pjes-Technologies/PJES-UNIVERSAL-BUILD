@@ -1,0 +1,109 @@
+name: PJES PRO EQ macOS DMG Packaging
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: "Successful macOS build run ID"
+        required: true
+        type: string
+  workflow_run:
+    workflows:
+      - PJES PRO EQ macOS Build
+    types:
+      - completed
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  package-dmg:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success')
+    runs-on: macos-15
+
+    steps:
+      - name: Download Intel and Apple Silicon builds
+        uses: actions/download-artifact@v4
+        with:
+          pattern: PJES-PRO-EQ-macOS-*
+          path: downloaded-builds
+          merge-multiple: false
+          run-id: ${{ github.event.workflow_run.id || inputs.build_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Assemble plugin-only installer
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p package/Intel package/Apple-Silicon
+
+          copy_plugins() {
+            local source="$1"
+            local destination="$2"
+
+            local au
+            local vst3
+
+            au=$(find "$source" -type d -name "*.component" -print -quit)
+            vst3=$(find "$source" -type d -name "*.vst3" -print -quit)
+
+            test -n "$au"
+            test -n "$vst3"
+
+            ditto "$au" "$destination/$(basename "$au")"
+            ditto "$vst3" "$destination/$(basename "$vst3")"
+          }
+
+          copy_plugins \
+            "downloaded-builds/PJES-PRO-EQ-macOS-Intel" \
+            "package/Intel"
+
+          copy_plugins \
+            "downloaded-builds/PJES-PRO-EQ-macOS-Apple-Silicon" \
+            "package/Apple-Silicon"
+
+          cat > package/INSTALL.txt <<'TEXT'
+          PJES PRO EQ - macOS Plugin Installation
+          PJES Technologies
+          Version 1.0.0
+
+          Choose the folder matching your Mac processor.
+
+          INTEL MACS:
+          Copy the AU component to:
+          ~/Library/Audio/Plug-Ins/Components/
+
+          Copy the VST3 bundle to:
+          ~/Library/Audio/Plug-Ins/VST3/
+
+          APPLE SILICON MACS:
+          Use the Apple-Silicon folder and install the
+          AU and VST3 bundles into the same locations.
+
+          Restart your audio application and rescan plugins.
+
+          This package contains AU and VST3 plugins only.
+          TEXT
+
+          find package -maxdepth 2 -print
+
+      - name: Create macOS disk image
+        run: |
+          hdiutil create \
+            -volname "PJES PRO EQ" \
+            -srcfolder package \
+            -ov \
+            -format UDZO \
+            PJES-PRO-EQ-macOS.dmg
+
+      - name: Upload PJES PRO EQ DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: PJES-PRO-EQ-macOS-DMG
+          path: PJES-PRO-EQ-macOS.dmg
+          if-no-files-found: error
+          retention-days: 30
