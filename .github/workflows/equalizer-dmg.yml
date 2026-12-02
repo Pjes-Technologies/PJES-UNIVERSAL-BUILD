@@ -25,12 +25,11 @@ jobs:
     runs-on: macos-15
 
     steps:
-      - name: Download Intel and Apple Silicon builds
+      - name: Download Intel macOS build
         uses: actions/download-artifact@v4
         with:
-          pattern: PJES-PRO-EQ-macOS-*
+          name: PJES-PRO-EQ-macOS-Intel
           path: downloaded-builds
-          merge-multiple: false
           run-id: ${{ github.event.workflow_run.id || inputs.build_run_id }}
           github-token: ${{ github.token }}
 
@@ -39,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          mkdir -p package/Intel package/Apple-Silicon
+          mkdir -p package
 
           copy_plugins() {
             local source="$1"
@@ -59,30 +58,21 @@ jobs:
           }
 
           copy_plugins \
-            "downloaded-builds/PJES-PRO-EQ-macOS-Intel" \
-            "package/Intel"
-
-          copy_plugins \
-            "downloaded-builds/PJES-PRO-EQ-macOS-Apple-Silicon" \
-            "package/Apple-Silicon"
+            "downloaded-builds" \
+            "package"
 
           cat > package/INSTALL.txt <<'TEXT'
           PJES PRO EQ - macOS Plugin Installation
           PJES Technologies
           Version 1.0.0
 
-          Choose the folder matching your Mac processor.
+          This installer is for Intel-based Macs.
 
-          INTEL MACS:
           Copy the AU component to:
           ~/Library/Audio/Plug-Ins/Components/
 
           Copy the VST3 bundle to:
           ~/Library/Audio/Plug-Ins/VST3/
-
-          APPLE SILICON MACS:
-          Use the Apple-Silicon folder and install the
-          AU and VST3 bundles into the same locations.
 
           Restart your audio application and rescan plugins.
 
