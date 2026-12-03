@@ -196,10 +196,30 @@ void PJESUniversalPluginAudioProcessor::prepareToPlay(
         ? sampleRate
         : 44100.0;
 
-    for (auto& band : bandRuntime)
+    inputGainSmoother.reset(currentSampleRate, 0.015);
+    outputGainSmoother.reset(currentSampleRate, 0.015);
+    inputGainSmoother.setCurrentAndTargetValue(
+        juce::Decibels::decibelsToGain(loadParameter(inputGainParameter)));
+    outputGainSmoother.setCurrentAndTargetValue(
+        juce::Decibels::decibelsToGain(loadParameter(outputGainParameter)));
+
+    for (size_t index = 0; index < bandRuntime.size(); ++index)
     {
+        auto& band = bandRuntime[index];
+        const auto& params = bandParameters[index];
+
         for (auto& state : band.channelStates)
             state.reset();
+
+        band.frequencySmoother.reset(currentSampleRate, 0.015);
+        band.gainSmoother.reset(currentSampleRate, 0.015);
+        band.qSmoother.reset(currentSampleRate, 0.015);
+
+        band.frequencySmoother.setCurrentAndTargetValue(
+            juce::jmax(1.0f, loadParameter(params.frequency, 1000.0f)));
+        band.gainSmoother.setCurrentAndTargetValue(loadParameter(params.gain));
+        band.qSmoother.setCurrentAndTargetValue(
+            juce::jmax(0.001f, loadParameter(params.q, 1.0f)));
 
         band.previousType = -1;
     }
@@ -389,13 +409,21 @@ void PJESUniversalPluginAudioProcessor::processBlock(
     if (channelsToProcess <= 0 || numSamples <= 0)
         return;
 
-    const float inputGain = juce::Decibels::decibelsToGain(
-        loadParameter(inputGainParameter));
+    inputGainSmoother.setTargetValue(
+        juce::Decibels::decibelsToGain(loadParameter(inputGainParameter)));
+    outputGainSmoother.setTargetValue(
+        juce::Decibels::decibelsToGain(loadParameter(outputGainParameter)));
 
-    const float outputGain = juce::Decibels::decibelsToGain(
-        loadParameter(outputGainParameter));
+    const float inputGainStart = inputGainSmoother.getCurrentValue();
+    inputGainSmoother.skip(numSamples);
+    const float inputGainEnd = inputGainSmoother.getCurrentValue();
 
-    buffer.applyGain(0, numSamples, inputGain);
+    const float outputGainStart = outputGainSmoother.getCurrentValue();
+    outputGainSmoother.skip(numSamples);
+    const float outputGainEnd = outputGainSmoother.getCurrentValue();
+
+    for (int channel = 0; channel < channelsToProcess; ++channel)
+        buffer.applyGainRamp(channel, 0, numSamples, inputGainStart, inputGainEnd);
 
     bool anySolo = false;
 
@@ -425,55 +453,67 @@ void PJESUniversalPluginAudioProcessor::processBlock(
         if (bandBypassed || (anySolo && !bandSolo))
             continue;
 
-        const float frequency = juce::jlimit(
+        runtime.frequencySmoother.setTargetValue(juce::jlimit(
             minimumFrequency,
             static_cast<float>(currentSampleRate * 0.499),
-            loadParameter(params.frequency, 1000.0f));
-
-        const float gain = juce::jlimit(
-            minimumGain,
-            maximumGain,
-            loadParameter(params.gain));
-
-        const float q = juce::jlimit(
-            minimumQ,
-            maximumQ,
-            loadParameter(params.q, 1.0f));
+            loadParameter(params.frequency, 1000.0f)));
+        runtime.gainSmoother.setTargetValue(juce::jlimit(
+            minimumGain, maximumGain, loadParameter(params.gain)));
+        runtime.qSmoother.setTargetValue(juce::jlimit(
+            minimumQ, maximumQ, loadParameter(params.q, 1.0f)));
 
         const int type = juce::jlimit(
-            0,
-            6,
-            juce::roundToInt(loadParameter(params.type)));
+            0, 6, juce::roundToInt(loadParameter(params.type)));
 
-        if (runtime.previousType != type)
+        // Refresh coefficients in short chunks so parameter changes
+        // follow automation more smoothly without recalculating per sample.
+        constexpr int parameterUpdateBlockSize = 16;
+
+        runtime.previousType = type;
+
+        for (int blockStart = 0;
+             blockStart < numSamples;
+             blockStart += parameterUpdateBlockSize)
         {
-            for (auto& state : runtime.channelStates)
-                state.reset();
+            const int blockSamples = juce::jmin(
+                parameterUpdateBlockSize,
+                numSamples - blockStart);
 
-            runtime.previousType = type;
-        }
+            runtime.frequencySmoother.skip(blockSamples);
+            runtime.gainSmoother.skip(blockSamples);
+            runtime.qSmoother.skip(blockSamples);
 
-        runtime.coefficients = calculateCoefficients(
-            type,
-            frequency,
-            gain,
-            q,
-            currentSampleRate);
+            const float frequency =
+                runtime.frequencySmoother.getCurrentValue();
+            const float gain =
+                runtime.gainSmoother.getCurrentValue();
+            const float q =
+                runtime.qSmoother.getCurrentValue();
 
-        for (int channel = 0; channel < channelsToProcess; ++channel)
-        {
-            float* samples = buffer.getWritePointer(channel);
-            auto& state =
-                runtime.channelStates[static_cast<size_t>(channel)];
+            runtime.coefficients = calculateCoefficients(
+                type, frequency, gain, q, currentSampleRate);
 
-            const auto coefficients = runtime.coefficients;
+            for (int channel = 0; channel < channelsToProcess; ++channel)
+            {
+                float* samples = buffer.getWritePointer(channel);
+                auto& state =
+                    runtime.channelStates[static_cast<size_t>(channel)];
 
-            for (int sample = 0; sample < numSamples; ++sample)
-                samples[sample] = state.process(samples[sample], coefficients);
+                const auto coefficients = runtime.coefficients;
+
+                for (int sample = blockStart;
+                     sample < blockStart + blockSamples;
+                     ++sample)
+                {
+                    samples[sample] =
+                        state.process(samples[sample], coefficients);
+                }
+            }
         }
     }
 
-    buffer.applyGain(0, numSamples, outputGain);
+    for (int channel = 0; channel < channelsToProcess; ++channel)
+        buffer.applyGainRamp(channel, 0, numSamples, outputGainStart, outputGainEnd);
 }
 
 juce::AudioProcessorEditor*

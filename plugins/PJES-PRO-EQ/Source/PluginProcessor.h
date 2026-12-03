@@ -87,6 +87,9 @@ private:
     {
         BiquadCoefficients coefficients;
         std::array<BiquadState, 2> channelStates;
+        juce::SmoothedValue<float, juce::ValueSmoothingTypes::Multiplicative> frequencySmoother;
+        juce::SmoothedValue<float> gainSmoother;
+        juce::SmoothedValue<float, juce::ValueSmoothingTypes::Multiplicative> qSmoother;
         int previousType = -1;
     };
 
@@ -110,6 +113,9 @@ private:
 
     std::array<BandParameterPointers, maximumBands> bandParameters;
     std::array<BandRuntime, maximumBands> bandRuntime;
+
+    juce::SmoothedValue<float> inputGainSmoother;
+    juce::SmoothedValue<float> outputGainSmoother;
 
     double currentSampleRate = 44100.0;
 
